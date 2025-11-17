@@ -1,0 +1,109 @@
+{
+  "comment": "AWS Lambda Test Events for lambda-chat-upload.js",
+  "testEvents": {
+    "validUpload": {
+      "name": "Valid Upload - API Gateway Format",
+      "description": "Test a successful upload with all required fields via API Gateway",
+      "event": {
+        "httpMethod": "POST",
+        "body": "{\"chatLog\":\"Mentor: Welcome to today's training session.\\nLearner: Thank you! I'm excited to learn.\\nMentor: Let's discuss value-based communication.\\nLearner: That sounds great!\",\"doceboId\":\"test-company-123\"}"
+      }
+    },
+    "directInvocation": {
+      "name": "Valid Upload - Direct Invocation",
+      "description": "Test a successful upload with direct Lambda invocation (no API Gateway)",
+      "event": {
+        "chatLog": "Mentor: Direct test conversation.\nLearner: Testing direct invocation.\nMentor: This should work without API Gateway wrapper.",
+        "doceboId": "test-company-123"
+      }
+    },
+    "missingChatLog": {
+      "name": "Error - Missing chatLog",
+      "description": "Test validation error when chatLog is missing",
+      "event": {
+        "body": "{\"doceboId\":\"test-company-123\"}"
+      }
+    },
+    "missingDoceboId": {
+      "name": "Error - Missing doceboId",
+      "description": "Test validation error when doceboId is missing",
+      "event": {
+        "body": "{\"chatLog\":\"Mentor: Test\\nLearner: Test\"}"
+      }
+    },
+    "emptyChatLog": {
+      "name": "Error - Empty chatLog",
+      "description": "Test validation error when chatLog is empty",
+      "event": {
+        "body": "{\"chatLog\":\"\",\"doceboId\":\"test-company-123\"}"
+      }
+    },
+    "invalidJSON": {
+      "name": "Error - Invalid JSON",
+      "description": "Test error handling for malformed JSON",
+      "event": {
+        "body": "not valid json at all"
+      }
+    },
+    "corsPreflightOptions": {
+      "name": "CORS Preflight - OPTIONS Request",
+      "description": "Test CORS preflight OPTIONS request handling",
+      "event": {
+        "httpMethod": "OPTIONS"
+      }
+    },
+    "largeChatLog": {
+      "name": "Large ChatLog",
+      "description": "Test with a large chat transcript (useful for performance testing)",
+      "event": {
+        "body": "{\"chatLog\":\"Mentor: This is line 1\\nLearner: Response 1\\nMentor: This is line 2\\nLearner: Response 2\\nMentor: This is line 3\\nLearner: Response 3\\nMentor: This is line 4\\nLearner: Response 4\\nMentor: This is line 5\\nLearner: Response 5\\nMentor: This is line 6\\nLearner: Response 6\\nMentor: This is line 7\\nLearner: Response 7\\nMentor: This is line 8\\nLearner: Response 8\\nMentor: This is line 9\\nLearner: Response 9\\nMentor: This is line 10\\nLearner: Response 10\",\"doceboId\":\"test-company-123\"}"
+      }
+    },
+    "specialCharacters": {
+      "name": "Special Characters",
+      "description": "Test with special characters, emojis, and HTML entities",
+      "event": {
+        "body": "{\"chatLog\":\"Mentor: Welcome! 👋 Let's discuss \\\"value-based\\\" communication.\\nLearner: Great! I'm ready 😊\\nMentor: Here's a formula: Value = Benefits - Cost\\nLearner: What about <script>alert('test')</script>?\\nMentor: Good question! Special chars: &lt;&gt;&amp;\\\"'\",\"doceboId\":\"test-company-123\"}"
+      }
+    },
+    "multipleUploads1": {
+      "name": "Multiple Uploads - Session 1",
+      "description": "First upload in a series to test append functionality",
+      "event": {
+        "body": "{\"chatLog\":\"Session 1: First training conversation\\nMentor: Welcome to session 1\\nLearner: Thanks!\",\"doceboId\":\"test-append-123\"}"
+      }
+    },
+    "multipleUploads2": {
+      "name": "Multiple Uploads - Session 2",
+      "description": "Second upload to test append functionality",
+      "event": {
+        "body": "{\"chatLog\":\"Session 2: Second training conversation\\nMentor: Welcome back to session 2\\nLearner: Happy to continue!\",\"doceboId\":\"test-append-123\"}"
+      }
+    },
+    "multipleUploads3": {
+      "name": "Multiple Uploads - Session 3",
+      "description": "Third upload to test append functionality",
+      "event": {
+        "body": "{\"chatLog\":\"Session 3: Third training conversation\\nMentor: Final session today\\nLearner: Let's finish strong!\",\"doceboId\":\"test-append-123\"}"
+      }
+    }
+  },
+  "instructions": {
+    "awsConsole": [
+      "1. Go to AWS Lambda Console",
+      "2. Select your lambda-chat-upload function",
+      "3. Click on the 'Test' tab",
+      "4. Click 'Create new event'",
+      "5. Copy one of the events above into the 'Event JSON' field",
+      "6. Click 'Test' to run",
+      "7. Check the response in the 'Execution result' section"
+    ],
+    "awsCLI": [
+      "1. Save an event to a file (e.g., test-event.json)",
+      "2. Run: aws lambda invoke --function-name lambda-chat-upload --payload file://test-event.json response.json",
+      "3. View response: cat response.json | jq"
+    ]
+  }
+}
+
+

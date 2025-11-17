@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Gateway Test - Chat Upload</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .info-box p {
+            font-size: 14px;
+            color: #1565c0;
+            margin-bottom: 5px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .required {
+            color: #e74c3c;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            min-height: 150px;
+            font-family: monospace;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            display: block;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+            display: block;
+        }
+        
+        .result h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .result pre {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        
+        .console {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .console .log {
+            margin-bottom: 5px;
+        }
+        
+        .console .log.error {
+            color: #f48771;
+        }
+        
+        .console .log.success {
+            color: #89d185;
+        }
+        
+        .console .log.info {
+            color: #569cd6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 API Gateway Test Tool</h1>
+            <p>Test your chat upload endpoint before Storyline integration</p>
+        </div>
+        
+        <div class="content">
+            <div class="info-box">
+                <p><strong>⚙️ Instructions:</strong></p>
+                <p>1. Update the API_ENDPOINT variable in the code (line ~270)</p>
+                <p>2. Fill in the form below</p>
+                <p>3. Click "Test Upload"</p>
+                <p>4. Check the response and console output</p>
+            </div>
+            
+            <form id="testForm">
+                <div class="form-group">
+                    <label>API Endpoint URL <span class="required">*</span></label>
+                    <input type="text" id="apiEndpoint" 
+                           placeholder="https://your-api-gateway-url.amazonaws.com/prod/upload"
+                           value="">
+                </div>
+                
+                <div class="form-group">
+                    <label>Chat Log / Transcript <span class="required">*</span></label>
+                    <textarea id="chatLog" required>Mentor: Welcome to today's training session!
+Learner: Thank you! I'm ready to learn.
+Mentor: Great! Let's discuss value-based communication.
+Learner: That sounds interesting. Can you explain more?
+Mentor: Of course! It's about focusing on value rather than price.
+Learner: I understand. How do I apply this in practice?
+Mentor: Start by asking questions about their needs first.
+Learner: That makes sense. Thank you for the guidance!</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Docebo ID <span class="required">*</span></label>
+                    <input type="text" id="doceboId" value="test-company-123" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Session Title</label>
+                    <input type="text" id="title" value="Value-Based Communication Training">
+                </div>
+                
+                <div class="form-group">
+                    <label>User ID</label>
+                    <input type="text" id="userId" value="test-user-456">
+                </div>
+                
+                <div class="form-group">
+                    <label>Mentor Name</label>
+                    <input type="text" id="mentorName" value="Jordan">
+                </div>
+                
+                <button type="submit" class="btn" id="testBtn">
+                    🚀 Test Upload
+                </button>
+            </form>
+            
+            <div id="result" class="result"></div>
+            
+            <div class="console" id="console">
+                <div class="log info">[Ready] Fill in the API endpoint and click Test Upload</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===================================================================
+        // TEST SCRIPT
+        // ===================================================================
+        
+        const form = document.getElementById('testForm');
+        const testBtn = document.getElementById('testBtn');
+        const resultDiv = document.getElementById('result');
+        const consoleDiv = document.getElementById('console');
+        
+        // Log to console display
+        function log(type, message) {
+            const logDiv = document.createElement('div');
+            logDiv.className = 'log ' + type;
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent = `[${timestamp}] ${message}`;
+            consoleDiv.appendChild(logDiv);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+        
+        // Show result
+        function showResult(type, title, message) {
+            resultDiv.className = 'result ' + type;
+            resultDiv.innerHTML = '<h3>' + title + '</h3><pre>' + message + '</pre>';
+            resultDiv.style.display = 'block';
+        }
+        
+        // Handle form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Get form values
+            const apiEndpoint = document.getElementById('apiEndpoint').value.trim();
+            const chatLog = document.getElementById('chatLog').value;
+            const doceboId = document.getElementById('doceboId').value.trim();
+            const title = document.getElementById('title').value;
+            const userId = document.getElementById('userId').value;
+            const mentorName = document.getElementById('mentorName').value;
+            
+            // Validate
+            if (!apiEndpoint) {
+                showResult('error', 'Error', 'API Endpoint is required');
+                log('error', 'API Endpoint is required');
+                return;
+            }
+            
+            if (!chatLog) {
+                showResult('error', 'Error', 'Chat Log is required');
+                log('error', 'Chat Log is required');
+                return;
+            }
+            
+            if (!doceboId) {
+                showResult('error', 'Error', 'Docebo ID is required');
+                log('error', 'Docebo ID is required');
+                return;
+            }
+            
+            // Clear previous results
+            resultDiv.style.display = 'none';
+            consoleDiv.innerHTML = '';
+            
+            // Prepare payload
+            const payload = {
+                chatLog: chatLog,
+                doceboId: doceboId,
+                sessionId: 'test-session-' + Date.now(),
+                userId: userId,
+                title: title,
+                mentorName: mentorName,
+                participant1Role: 'Mentor',
+                participant2Role: 'Learner'
+            };
+            
+            log('info', '=== Starting Upload Test ===');
+            log('info', 'Endpoint: ' + apiEndpoint);
+            log('info', 'Docebo ID: ' + doceboId);
+            log('info', 'Payload size: ' + JSON.stringify(payload).length + ' bytes');
+            
+            // Disable button
+            testBtn.disabled = true;
+            testBtn.textContent = '⏳ Testing...';
+            
+            try {
+                log('info', 'Sending POST request...');
+                
+                const response = await fetch(apiEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                log('info', 'Response received - Status: ' + response.status);
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log('success', '✅ UPLOAD SUCCESSFUL!');
+                    log('success', 'Session ID: ' + data.sessionId);
+                    log('success', 'Total Sessions: ' + (data.sessionCount ? data.sessionCount.total : 'N/A'));
+                    
+                    showResult('success', '✅ Upload Successful!', 
+                        JSON.stringify(data, null, 2));
+                    
+                    // Show S3 location if available
+                    if (data.s3Locations) {
+                        log('info', 'S3 Session: ' + data.s3Locations.session);
+                        log('info', 'S3 Master Log: ' + data.s3Locations.masterChatLog);
+                    }
+                } else {
+                    log('error', '❌ Upload failed with status ' + response.status);
+                    showResult('error', '❌ Upload Failed', 
+                        JSON.stringify(data, null, 2));
+                }
+                
+            } catch (error) {
+                log('error', '❌ ERROR: ' + error.message);
+                
+                if (error.message.includes('Failed to fetch')) {
+                    showResult('error', '❌ Network Error', 
+                        'Unable to reach the endpoint. Check:\n\n' +
+                        '1. API endpoint URL is correct\n' +
+                        '2. CORS is enabled on API Gateway\n' +
+                        '3. API Gateway is deployed\n' +
+                        '4. Your internet connection\n\n' +
+                        'Error: ' + error.message);
+                } else {
+                    showResult('error', '❌ Error', error.message);
+                }
+            } finally {
+                // Re-enable button
+                testBtn.disabled = false;
+                testBtn.textContent = '🚀 Test Upload';
+                log('info', '=== Test Complete ===');
+            }
+        });
+        
+        // Override console to show in UI
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = function() {
+            originalLog.apply(console, arguments);
+            log('info', Array.from(arguments).join(' '));
+        };
+        
+        console.error = function() {
+            originalError.apply(console, arguments);
+            log('error', Array.from(arguments).join(' '));
+        };
+        
+        log('success', 'Test tool ready!');
+    </script>
+</body>
+</html>
+
